@@ -3,144 +3,164 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Courtside Props | NBA Analytics</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Courtside Props | NBA Live Analytics</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090e19;color:#f4f6fb;font-family:Arial,sans-serif}
 header{background:#101827;padding:22px 16px;border-bottom:1px solid #263247}
-.logo{font-size:24px;font-weight:900;letter-spacing:1px}
-.logo span{color:#f5a623}
-.subtitle{color:#91a0b7;font-size:12px;margin-top:6px}
+.logo{font-size:24px;font-weight:900}.logo span{color:#f5a623}
+.subtitle,.muted{color:#91a0b7;font-size:13px}
 main{max-width:1100px;margin:auto;padding:22px 16px}
 h2{font-size:21px}
-.muted{color:#91a0b7;font-size:13px}
-.search{display:flex;gap:10px;margin:18px 0}
-input,select{background:#151f30;color:white;border:1px solid #34445e;border-radius:8px;padding:13px;font-size:14px;min-width:0}
-input{flex:1}
-button{background:#f5a623;color:#111827;border:0;border-radius:8px;padding:12px 16px;font-weight:bold}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
-.card,.panel{background:#111c2d;border:1px solid #26364d;border-radius:12px;padding:17px}
+.panel,.card{background:#111c2d;border:1px solid #26364d;border-radius:12px;padding:17px;margin:16px 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .card small{color:#91a0b7}
-.number{font-size:27px;font-weight:bold;margin-top:10px}
-.panel{margin-top:18px;overflow:hidden}
-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
-th,td{padding:12px 8px;border-bottom:1px solid #26364d}
-th{color:#f5a623}
+.number{font-size:25px;font-weight:bold;margin-top:9px}
+input,select,button{padding:13px;border-radius:8px;font-size:14px}
+input,select{background:#151f30;color:white;border:1px solid #34445e;width:100%;margin:8px 0}
+button{background:#f5a623;color:#111827;border:0;font-weight:bold;cursor:pointer}
+.search{display:flex;gap:9px}
+.search input{flex:1}
 .table-wrap{overflow-x:auto}
-select{width:100%;margin:8px 0}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+th,td{padding:12px 8px;border-bottom:1px solid #26364d;white-space:nowrap}
+th{color:#f5a623}
 .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.statline{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #26364d}
+.statline{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #26364d}
+.status{padding:12px;border-radius:8px;background:#17253a;color:#f5c46a;font-size:13px;margin:14px 0}
 footer{text-align:center;padding:30px;color:#77869d;font-size:12px}
-@media(max-width:650px){
-.cards{grid-template-columns:repeat(2,1fr)}
-.search{flex-wrap:wrap}
-.search button{width:100%}
-.compare{grid-template-columns:1fr}
-}
+@media(max-width:600px){.cards{grid-template-columns:repeat(2,1fr)}.search{display:block}.compare{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">COURTSIDE <span>PROPS</span></div>
-<div class="subtitle">NBA PLAYER PERFORMANCE ANALYTICS</div>
+ <div class="logo">COURTSIDE <span>PROPS</span></div>
+ <div class="subtitle">NBA PLAYER PERFORMANCE ANALYTICS · V3</div>
 </header>
-
 <main>
-<h2>Player Dashboard</h2>
-<p class="muted">Explore player statistics, recent games and performance comparisons.</p>
+ <h2>Live NBA Player Dashboard</h2>
+ <p class="muted">Season statistics from an external NBA data source.</p>
 
-<div class="search">
-<input id="search" placeholder="Search NBA player..." oninput="render()">
-<button onclick="document.getElementById('search').value='';render()">Reset</button>
-</div>
+ <div id="status" class="status">Connecting to NBA data...</div>
 
-<div class="cards">
-<div class="card"><small>PLAYERS</small><div class="number" id="count">0</div></div>
-<div class="card"><small>AVG POINTS</small><div class="number" id="points">0</div></div>
-<div class="card"><small>AVG REBOUNDS</small><div class="number" id="rebounds">0</div></div>
-<div class="card"><small>AVG ASSISTS</small><div class="number" id="assists">0</div></div>
-</div>
+ <div class="cards">
+  <div class="card"><small>PLAYERS LOADED</small><div class="number" id="count">—</div></div>
+  <div class="card"><small>AVG POINTS / GAME</small><div class="number" id="avgPts">—</div></div>
+  <div class="card"><small>AVG REBOUNDS / GAME</small><div class="number" id="avgReb">—</div></div>
+ </div>
 
-<section class="panel">
-<h2>Player Statistics</h2>
-<p class="muted">Illustrative sample data only — not live NBA statistics.</p>
-<div class="table-wrap">
-<table>
-<thead><tr><th>PLAYER</th><th>TEAM</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th></tr></thead>
-<tbody id="players"></tbody>
-</table>
-</div>
-</section>
+ <section class="panel">
+  <h2>Player Statistics</h2>
+  <p class="muted">Search by player name or team.</p>
+  <div class="search">
+   <input id="search" placeholder="Search player..." oninput="renderPlayers()">
+   <button onclick="loadData()">Refresh</button>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>PLAYER</th><th>TEAM</th><th>GP</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th></tr></thead>
+    <tbody id="players"><tr><td colspan="8">Loading...</td></tr></tbody>
+   </table>
+  </div>
+  <p class="muted">PTS, REB, AST, STL and BLK are calculated per game from season totals.</p>
+ </section>
 
-<section class="panel">
-<h2>Recent Game Log</h2>
-<label class="muted">Select player</label>
-<select id="gamePlayer" onchange="showGames()"></select>
-<div class="table-wrap">
-<table>
-<thead><tr><th>GAME</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead>
-<tbody id="games"></tbody>
-</table>
-</div>
-</section>
-
-<section class="panel">
-<h2>Player Comparison</h2>
-<div class="compare">
-<div><label class="muted">Player A</label><select id="playerA" onchange="compare()"></select></div>
-<div><label class="muted">Player B</label><select id="playerB" onchange="compare()"></select></div>
-</div>
-<div id="comparison" class="muted">Select two players to compare.</div>
-</section>
+ <section class="panel">
+  <h2>Player Comparison</h2>
+  <div class="compare">
+   <div><label class="muted">Player A</label><select id="playerA" onchange="comparePlayers()"></select></div>
+   <div><label class="muted">Player B</label><select id="playerB" onchange="comparePlayers()"></select></div>
+  </div>
+  <div id="comparison" class="muted">Waiting for player data...</div>
+ </section>
+ <p class="muted">Data is provided by a community-maintained public API. Availability and coverage may vary. This dashboard is for player performance analysis.</p>
 </main>
-
-<footer>COURTSIDE PROPS · NBA PERFORMANCE ANALYTICS</footer>
+<footer>COURTSIDE PROPS · NBA ANALYTICS</footer>
 
 <script>
-const data=[
-{name:"LeBron James",team:"LAL",pts:24.8,reb:7.2,ast:8.1,stl:1.2,blk:0.6,games:[[28,8,9],[22,7,11],[25,6,8],[19,9,7],[31,5,10]]},
-{name:"Stephen Curry",team:"GSW",pts:26.4,reb:4.5,ast:5.1,stl:1.0,blk:0.3,games:[[30,4,6],[24,5,7],[27,3,4],[21,6,5],[33,4,8]]},
-{name:"Jayson Tatum",team:"BOS",pts:27.1,reb:8.2,ast:4.7,stl:1.1,blk:0.6,games:[[29,9,5],[25,8,4],[32,7,6],[23,10,3],[28,8,5]]},
-{name:"Nikola Jokic",team:"DEN",pts:29.2,reb:12.4,ast:9.0,stl:1.4,blk:0.8,games:[[27,13,10],[31,11,8],[25,14,11],[34,12,9],[29,10,8]]},
-{name:"Luka Doncic",team:"DAL",pts:32.1,reb:8.5,ast:8.7,stl:1.3,blk:0.5,games:[[35,9,9],[28,8,11],[31,7,8],[36,10,7],[29,9,10]]}
-];
+const API="https://api.server.nbaapi.com/api/playertotals";
+const SEASON=2026;
+let players=[];
 
-const avg=k=>(data.reduce((s,p)=>s+p[k],0)/data.length).toFixed(1);
-
-function fillSelect(id){
-document.getElementById(id).innerHTML=data.map((p,i)=>`<option value="${i}">${p.name}</option>`).join("");
+function average(total,games){
+ return games>0?(Number(total||0)/games).toFixed(1):"0.0";
 }
 
-function render(){
-const q=document.getElementById("search").value.toLowerCase();
-const filtered=data.filter(p=>p.name.toLowerCase().includes(q)||p.team.toLowerCase().includes(q));
-document.getElementById("players").innerHTML=filtered.map(p=>`<tr><td>${p.name}</td><td>${p.team}</td><td>${p.pts}</td><td>${p.reb}</td><td>${p.ast}</td><td>${p.stl}</td><td>${p.blk}</td></tr>`).join("");
-document.getElementById("count").textContent=filtered.length;
-document.getElementById("points").textContent=avg("pts");
-document.getElementById("rebounds").textContent=avg("reb");
-document.getElementById("assists").textContent=avg("ast");
+function normalize(p){
+ const gp=Number(p.games||0);
+ return {
+  name:p.playerName||"Unknown",
+  team:p.team||"—",
+  games:gp,
+  pts:average(p.points,gp),
+  reb:average(p.totalRb,gp),
+  ast:average(p.assists,gp),
+  stl:average(p.steals,gp),
+  blk:average(p.blocks,gp)
+ };
 }
 
-function showGames(){
-const p=data[document.getElementById("gamePlayer").value];
-document.getElementById("games").innerHTML=p.games.map((g,i)=>`<tr><td>Game ${i+1}</td><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td></tr>`).join("");
+async function loadData(){
+ const status=document.getElementById("status");
+ status.textContent="Connecting to NBA data...";
+ try{
+  const url=API+"?season="+SEASON+"&page=1&pageSize=100&isPlayoff=false&sortBy=points&ascending=false";
+  const response=await fetch(url);
+  if(!response.ok) throw new Error("API response: "+response.status);
+  const result=await response.json();
+  if(!Array.isArray(result.data)||result.data.length===0){
+   throw new Error("No player records returned.");
+  }
+  players=result.data.map(normalize).filter(p=>p.games>0);
+  status.textContent="Connected successfully · Season "+SEASON+" · "+players.length+" players loaded.";
+  updateSummary();
+  fillComparison();
+  renderPlayers();
+ }catch(error){
+  status.textContent="Unable to load NBA data. Please try Refresh later. ("+error.message+")";
+  document.getElementById("players").innerHTML='<tr><td colspan="8">Data unavailable. Please refresh later.</td></tr>';
+ }
 }
 
-function compare(){
-const a=data[document.getElementById("playerA").value];
-const b=data[document.getElementById("playerB").value];
-const keys=["pts","reb","ast","stl","blk"];
-document.getElementById("comparison").innerHTML=keys.map(k=>`<div class="statline"><span>${k.toUpperCase()}</span><strong>${a[k]} vs ${b[k]}</strong></div>`).join("");
+function updateSummary(){
+ document.getElementById("count").textContent=players.length;
+ const mean=k=>players.length?(players.reduce((s,p)=>s+Number(p[k]),0)/players.length).toFixed(1):"—";
+ document.getElementById("avgPts").textContent=mean("pts");
+ document.getElementById("avgReb").textContent=mean("reb");
 }
 
-fillSelect("gamePlayer");
-fillSelect("playerA");
-fillSelect("playerB");
-document.getElementById("playerB").value=1;
-render();
-showGames();
-compare();
+function renderPlayers(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const filtered=players.filter(p=>p.name.toLowerCase().includes(q)||p.team.toLowerCase().includes(q));
+ document.getElementById("players").innerHTML=filtered.map(p=>
+ `<tr><td>${p.name}</td><td>${p.team}</td><td>${p.games}</td><td>${p.pts}</td><td>${p.reb}</td><td>${p.ast}</td><td>${p.stl}</td><td>${p.blk}</td></tr>`
+ ).join("")||'<tr><td colspan="8">No matching players.</td></tr>';
+}
+
+function fillComparison(){
+ ["playerA","playerB"].forEach(id=>{
+  document.getElementById(id).innerHTML=players.map((p,i)=>
+   `<option value="${i}">${p.name}</option>`).join("");
+ });
+ if(players.length>1)document.getElementById("playerB").value="1";
+ comparePlayers();
+}
+
+function comparePlayers(){
+ if(!players.length)return;
+ const a=players[Number(document.getElementById("playerA").value)];
+ const b=players[Number(document.getElementById("playerB").value)];
+ if(!a||!b)return;
+ const keys=[["PTS","pts"],["REB","reb"],["AST","ast"],["STL","stl"],["BLK","blk"]];
+ document.getElementById("comparison").innerHTML=
+ `<p><strong>${a.name}</strong> vs <strong>${b.name}</strong></p>`+
+ keys.map(([label,key])=>
+ `<div class="statline"><span>${label}</span><strong>${a[key]} vs ${b[key]}</strong></div>`
+ ).join("");
+}
+
+loadData();
 </script>
 </body>
 </html>
